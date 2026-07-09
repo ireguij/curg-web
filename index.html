@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CURG — Colombian Urology Research Group</title>
+<meta name="description" content="Colombian Urology Research Group (CURG): investigación biomédica en urología, epidemiología, salud pública e inteligencia artificial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script>
+/* ==========================================================================
+   1) CONFIGURACIÓN DE FIREBASE — pega aquí tu configuración (ver GUIA-CURG.md)
+   Mientras diga "PEGA_AQUI", el sitio funciona en modo local con los datos
+   iniciales de abajo y el panel de administración estará deshabilitado.
+   ========================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBhfgK9PZzC2TkKRWTT9hQ3KwQlhyxpsEo",
+  authDomain: "curg-web.firebaseapp.com",
+  projectId: "curg-web",
+  storageBucket: "curg-web.firebasestorage.app",
+  messagingSenderId: "638625394493",
+  appId: "1:638625394493:web:15c31dcdd026be7b731f54"
+};
+
+/* ==========================================================================
+   2) TEXTOS FIJOS (misión, lema, líneas) — cambian rara vez; se editan aquí
+   ========================================================================== */
+const TEXTOS = {
+  nombre: "Colombian Urology Research Group",
+  siglas: "CURG",
+  lema: {
+    es: "Investigación biomédica con rigor, datos y empatía",
+    en: "Biomedical research with rigor, data, and empathy"
+  },
+  mision: {
+    es: "CURG es un grupo de investigación biomédica enfocado en urología, epidemiología, salud pública e inteligencia artificial. Buscamos comprender los determinantes de la salud en la población para mejorar la calidad de vida de pacientes y médicos, elevar la calidad de la atención médica y promover un reencuentro con la empatía en la práctica clínica.",
+    en: "CURG is a biomedical research group focused on urology, epidemiology, public health, and artificial intelligence. We seek to understand the determinants of health in the population in order to improve the quality of life of patients and physicians, raise the quality of medical care, and foster a renewed connection with empathy in clinical practice."
+  },
+  lineas: [
+    { icono: "🔬", es: "Urología basada en evidencia", en: "Evidence-based urology" },
+    { icono: "📊", es: "Epidemiología y determinantes de la salud", en: "Epidemiology and health determinants" },
+    { icono: "🏥", es: "Salud pública y calidad de la atención", en: "Public health and quality of care" },
+    { icono: "🤖", es: "Inteligencia artificial en medicina", en: "Artificial intelligence in medicine" },
+    { icono: "❤️", es: "Empatía y bienestar de pacientes y médicos", en: "Empathy and wellbeing of patients and physicians" }
+  ]
+};
+
+/* ==========================================================================
+   3) DATOS INICIALES — se usan la primera vez y como respaldo sin conexión.
+   Una vez configurado Firebase, todo esto se edita desde el panel de
+   administración en la propia página, no aquí.
+   ========================================================================== */
+const DATOS_INICIALES = {
+  miembros: [
+    {
+      nombre: "Dr. Nombre Apellido",
+      rol: { es: "Investigador principal · Urólogo y epidemiólogo", en: "Principal Investigator · Urologist & Epidemiologist" },
+      afiliacion: "Universidad / Hospital, Bogotá",
+      foto: "",
+      orcid: "0000-0000-0000-0000",
+      links: []
+    },
+    {
+      nombre: "Dra. Nombre Apellido",
+      rol: { es: "Co-investigadora · Epidemióloga", en: "Co-investigator · Epidemiologist" },
+      afiliacion: "Universidad / Hospital, Medellín",
+      foto: "",
+      orcid: "",
+      links: []
+    }
+  ],
+  proyectos: [
+    {
+      titulo: { es: "Título del proyecto de ejemplo", en: "Example project title" },
+      descripcion: {
+        es: "Descripción breve del proyecto: pregunta de investigación, población y objetivo principal.",
+        en: "Brief project description: research question, population, and main objective."
+      },
+      estado: "en-curso",
+      inicio: "2026-01",
+      historial: [
+        { fecha: "2026-06", es: "Recolección de datos en curso", en: "Data collection ongoing" },
+        { fecha: "2026-03", es: "Aprobación del comité de ética", en: "Ethics committee approval" },
+        { fecha: "2026-01", es: "Diseño del protocolo", en: "Protocol design" }
+      ]
+    }
+  ],
+  publicaciones: [
+    {
+      autores: "Apellido A, Apellido B, Apellido C.",
+      titulo: "Título del artículo de ejemplo",
+      revista: "Journal Name",
+      anio: "2026",
+      link: ""
+    }
+  ],
+  scholarGrupo: "",
+  contacto: {
+    email: "contacto@curg.org",
+    redes: [
+      { nombre: "X / Twitter",  url: "https://x.com/curg" },
+      { nombre: "LinkedIn",     url: "https://linkedin.com/company/curg" },
+      { nombre: "ResearchGate", url: "https://researchgate.net/lab/curg" }
+    ]
+  }
+};
+</script>
+
+<style>
+:root{
+  --accent:#0f766e; --accent-light:#14b8a6; --accent-bg:#f0fdfa;
+  --ink:#0f172a; --ink-soft:#475569; --ink-faint:#94a3b8;
+  --bg:#ffffff; --bg-soft:#f8fafc; --line:#e2e8f0;
+  --ok:#16a34a; --warn:#d97706; --info:#2563eb; --pause:#94a3b8; --danger:#dc2626;
+  --radius:14px; --maxw:1080px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:16px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+section{padding:72px 0}
+h2{font-size:1.9rem;font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+.sub{color:var(--ink-soft);max-width:640px;margin-bottom:40px}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;color:var(--ink)}
+.logo-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800}
+.nav-links{display:flex;gap:26px;align-items:center}
+.nav-links a{color:var(--ink-soft);font-weight:500;font-size:.92rem}
+.nav-links a:hover{color:var(--accent);text-decoration:none}
+.lang-btn{border:1px solid var(--line);background:var(--bg-soft);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.85rem;cursor:pointer;color:var(--ink-soft)}
+.lang-btn:hover{border-color:var(--accent);color:var(--accent)}
+.burger{display:none;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--ink)}
+
+/* HERO */
+.hero{padding:110px 0 90px;background:linear-gradient(180deg,var(--accent-bg) 0%,#fff 100%)}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.03em;line-height:1.12;max-width:760px}
+.hero h1 span{color:var(--accent)}
+.hero p{margin-top:20px;font-size:1.15rem;color:var(--ink-soft);max-width:620px}
+.hero-actions{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 26px;border-radius:999px;font-weight:600;font-size:.95rem;transition:.15s;border:none;cursor:pointer;font-family:inherit}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#0d5f59;text-decoration:none}
+.btn-ghost{border:1.5px solid var(--line);color:var(--ink);background:transparent}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+
+/* LINEAS */
+.lineas{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:36px}
+.linea{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);padding:20px;font-size:.92rem;font-weight:500}
+.linea .ic{font-size:1.5rem;display:block;margin-bottom:10px}
+
+/* MIEMBROS */
+#miembros{background:var(--bg-soft)}
+.grid-miembros{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.card-m{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px;text-align:center;transition:.15s}
+.card-m:hover{box-shadow:0 6px 24px rgba(15,23,42,.08);transform:translateY(-2px)}
+.avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;font-weight:700;font-size:1.5rem}
+.card-m h3{font-size:1.02rem;font-weight:700}
+.card-m .rol{color:var(--accent);font-size:.85rem;font-weight:600;margin-top:2px}
+.card-m .afi{color:var(--ink-soft);font-size:.83rem;margin-top:6px}
+.card-m .links{margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:.8rem}
+
+/* PROYECTOS */
+.grid-proyectos{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.card-p{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.75rem;font-weight:700;margin-bottom:14px;width:fit-content}
+.badge.en-curso{background:#eff6ff;color:var(--info)}
+.badge.completado{background:#f0fdf4;color:var(--ok)}
+.badge.planeacion{background:#fffbeb;color:var(--warn)}
+.badge.pausado{background:#f1f5f9;color:var(--pause)}
+.card-p h3{font-size:1.08rem;font-weight:700;margin-bottom:8px}
+.card-p p{color:var(--ink-soft);font-size:.92rem;flex:1}
+.hist-toggle{margin-top:16px;background:none;border:none;color:var(--accent);font-weight:600;font-size:.85rem;cursor:pointer;text-align:left;padding:0;font-family:inherit}
+.historial{display:none;margin-top:14px;border-left:2px solid var(--line);padding-left:16px}
+.historial.open{display:block}
+.hist-item{position:relative;padding-bottom:12px;font-size:.85rem}
+.hist-item::before{content:"";position:absolute;left:-21px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--accent-light)}
+.hist-item .f{color:var(--ink-faint);font-weight:600;font-size:.78rem}
+
+/* PUBLICACIONES */
+#publicaciones{background:var(--bg-soft)}
+.pub{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px;margin-bottom:14px}
+.pub .aut{color:var(--ink-soft);font-size:.87rem}
+.pub .tit{font-weight:700;margin:2px 0}
+.pub .rev{color:var(--ink-faint);font-size:.85rem;font-style:italic}
+.scholar-cta{margin-top:24px}
+
+/* COLABORA */
+#colabora .cta-box{background:linear-gradient(135deg,var(--accent),#115e59);border-radius:20px;padding:56px 40px;color:#fff;text-align:center}
+#colabora h2{color:#fff}
+#colabora p{color:rgba(255,255,255,.85);max-width:560px;margin:12px auto 30px}
+#colabora .btn-white{background:#fff;color:var(--accent)}
+#colabora .btn-white:hover{background:#f0fdfa;text-decoration:none}
+
+/* FOOTER */
+footer{border-top:1px solid var(--line);padding:48px 0;color:var(--ink-soft);font-size:.9rem}
+.foot-inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.foot-redes{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.admin-link{color:var(--ink-faint);font-size:.8rem;cursor:pointer;background:none;border:none;font-family:inherit}
+.admin-link:hover{color:var(--accent)}
+
+/* ===================== ADMINISTRACIÓN ===================== */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:16px;padding:32px;width:100%;max-width:400px}
+.modal h3{font-size:1.2rem;font-weight:700;margin-bottom:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--ink-soft);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:.9rem;color:var(--ink)}
+.field textarea{resize:vertical;min-height:64px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--accent-light);border-color:transparent}
+.field .hint{font-size:.72rem;color:var(--ink-faint);margin-top:3px}
+.err{color:var(--danger);font-size:.85rem;margin-top:8px;min-height:1.2em}
+
+.admin-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:90;background:var(--ink);color:#fff;padding:10px 24px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.admin-bar.open{display:flex}
+.admin-bar .btn{padding:8px 18px;font-size:.85rem}
+.btn-outline-w{border:1.5px solid rgba(255,255,255,.4);color:#fff;background:transparent}
+.btn-outline-w:hover{border-color:#fff}
+
+.panel-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:110;padding:16px;overflow-y:auto}
+.panel-bg.open{display:block}
+.panel{background:var(--bg-soft);border-radius:16px;max-width:860px;margin:24px auto;padding:0 0 24px;overflow:hidden}
+.panel-head{background:#fff;border-bottom:1px solid var(--line);padding:18px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.panel-head h3{font-size:1.1rem;font-weight:800}
+.panel-close{background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--ink-soft)}
+.tabs{display:flex;gap:4px;padding:16px 28px 0;flex-wrap:wrap}
+.tab{border:none;background:transparent;padding:9px 16px;border-radius:8px 8px 0 0;font-weight:600;font-size:.88rem;cursor:pointer;color:var(--ink-soft);font-family:inherit}
+.tab.active{background:#fff;color:var(--accent);border:1px solid var(--line);border-bottom:1px solid #fff;margin-bottom:-1px}
+.tab-body{background:#fff;border-top:1px solid var(--line);padding:24px 28px}
+.ad-item{border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;background:var(--bg-soft)}
+.ad-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ad-item-head strong{font-size:.9rem}
+.ad-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media(max-width:640px){.ad-grid{grid-template-columns:1fr}}
+.ad-del{background:none;border:1px solid var(--line);color:var(--danger);border-radius:8px;padding:5px 12px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:inherit}
+.ad-del:hover{border-color:var(--danger)}
+.ad-add{width:100%;border:1.5px dashed var(--line);background:none;border-radius:12px;padding:12px;font-weight:600;color:var(--accent);cursor:pointer;font-size:.9rem;font-family:inherit}
+.ad-add:hover{border-color:var(--accent)}
+.panel-foot{padding:18px 28px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.save-msg{font-size:.88rem;font-weight:600}
+.save-msg.ok{color:var(--ok)}
+.save-msg.bad{color:var(--danger)}
+
+@media(max-width:720px){
+  .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:#fff;flex-direction:column;padding:20px;border-bottom:1px solid var(--line);gap:16px}
+  .nav-links.open{display:flex}
+  .burger{display:block}
+  section{padding:56px 0}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a href="#" class="logo"><span class="logo-mark">CURG</span><span>CURG</span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="#quienes" data-i18n="nav_about"></a>
+      <a href="#miembros" data-i18n="nav_members"></a>
+      <a href="#proyectos" data-i18n="nav_projects"></a>
+      <a href="#publicaciones" data-i18n="nav_pubs"></a>
+      <a href="#colabora" data-i18n="nav_join"></a>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+    </div>
+    <button class="burger" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <h1 id="hero-title"></h1>
+    <p id="hero-lema"></p>
+    <div class="hero-actions">
+      <a href="#colabora" class="btn btn-primary" data-i18n="hero_cta1"></a>
+      <a href="#proyectos" class="btn btn-ghost" data-i18n="hero_cta2"></a>
+    </div>
+  </div>
+</header>
+
+<section id="quienes">
+  <div class="wrap">
+    <h2 data-i18n="about_h"></h2>
+    <p class="sub" id="mision-text" style="max-width:820px"></p>
+    <div class="lineas" id="lineas"></div>
+  </div>
+</section>
+
+<section id="miembros">
+  <div class="wrap">
+    <h2 data-i18n="members_h"></h2>
+    <p class="sub" data-i18n="members_sub"></p>
+    <div class="grid-miembros" id="gridMiembros"></div>
+  </div>
+</section>
+
+<section id="proyectos">
+  <div class="wrap">
+    <h2 data-i18n="projects_h"></h2>
+    <p class="sub" data-i18n="projects_sub"></p>
+    <div class="grid-proyectos" id="gridProyectos"></div>
+  </div>
+</section>
+
+<section id="publicaciones">
+  <div class="wrap">
+    <h2 data-i18n="pubs_h"></h2>
+    <p class="sub" data-i18n="pubs_sub"></p>
+    <div id="listaPubs"></div>
+    <div class="scholar-cta" id="scholarCta"></div>
+  </div>
+</section>
+
+<section id="colabora">
+  <div class="wrap">
+    <div class="cta-box">
+      <h2 data-i18n="join_h"></h2>
+      <p data-i18n="join_sub"></p>
+      <a id="joinBtn" class="btn btn-white" href="#" data-i18n="join_cta"></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div>
+      <strong>CURG</strong> · Colombian Urology Research Group<br>
+      <a id="footMail" href="#"></a>
+    </div>
+    <div class="foot-redes" id="footRedes"></div>
+    <button class="admin-link" onclick="openLogin()" data-i18n="admin_access"></button>
+  </div>
+</footer>
+
+<!-- ===================== LOGIN DE ADMINISTRADOR ===================== -->
+<div class="modal-bg" id="loginModal" onclick="if(event.target===this)closeLogin()">
+  <div class="modal">
+    <h3 data-i18n="login_h"></h3>
+    <div class="field"><label>Email</label><input type="email" id="loginEmail" autocomplete="username"></div>
+    <div class="field"><label data-i18n="login_pass"></label><input type="password" id="loginPass" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="doLogin()" data-i18n="login_btn"></button>
+  </div>
+</div>
+
+<!-- ===================== BARRA DE ADMINISTRADOR ===================== -->
+<div class="admin-bar" id="adminBar">
+  <span style="font-size:.88rem" data-i18n="admin_mode"></span>
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-primary" onclick="openPanel()" data-i18n="admin_edit"></button>
+    <button class="btn btn-outline-w" onclick="doLogout()" data-i18n="admin_logout"></button>
+  </div>
+</div>
+
+<!-- ===================== PANEL DE EDICIÓN ===================== -->
+<div class="panel-bg" id="panelBg">
+  <div class="panel">
+    <div class="panel-head">
+      <h3 data-i18n="panel_h"></h3>
+      <button class="panel-close" onclick="closePanel()">✕</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="tab-body" id="tabBody"></div>
+    <div class="panel-foot">
+      <button class="btn btn-primary" onclick="saveAll()" data-i18n="panel_save"></button>
+      <button class="btn btn-ghost" onclick="closePanel()" data-i18n="panel_cancel"></button>
+      <span class="save-msg" id="saveMsg"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================ ESTADO ============================ */
+const clonar = obj => JSON.parse(JSON.stringify(obj));
+let DATA = clonar(DATOS_INICIALES);
+let lang = "es";
+try { lang = localStorage.getItem("curg-lang") || "es"; } catch(e){}
+
+let fb = null;          // { db, doc, getDoc, setDoc, auth, ... }
+let currentUser = null;
+let draft = null;       // copia de trabajo del panel
+let activeTab = "miembros";
+
+const configured = FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.projectId !== "PEGA_AQUI";
+
+/* ============================ TEXTOS UI ============================ */
+const UI = {
+  es: {
+    nav_about:"Quiénes somos", nav_members:"Miembros", nav_projects:"Proyectos",
+    nav_pubs:"Publicaciones", nav_join:"Colabora",
+    hero_cta1:"Únete al grupo", hero_cta2:"Ver proyectos",
+    about_h:"Quiénes somos",
+    members_h:"Miembros", members_sub:"El equipo detrás de CURG.",
+    projects_h:"Proyectos e iniciativas", projects_sub:"Lo que estamos investigando y construyendo.",
+    pubs_h:"Publicaciones", pubs_sub:"Producción académica del grupo.",
+    join_h:"¿Quieres colaborar?",
+    join_sub:"CURG está abierto a investigadores, residentes, estudiantes y colaboradores interesados en urología, epidemiología, salud pública e inteligencia artificial. Escríbenos.",
+    join_cta:"Escríbenos",
+    hist_show:"Ver trazabilidad ▾", hist_hide:"Ocultar trazabilidad ▴",
+    scholar:"Perfil del grupo en Google Scholar →",
+    estados:{ "en-curso":"En curso", "completado":"Completado", "planeacion":"En planeación", "pausado":"En pausa" },
+    inicio:"Inicio",
+    admin_access:"Acceso administrador",
+    login_h:"Acceso administrador", login_pass:"Contraseña", login_btn:"Ingresar",
+    login_noconfig:"Firebase no está configurado todavía. Sigue los pasos de la guía (GUIA-CURG.md).",
+    login_bad:"Email o contraseña incorrectos.",
+    admin_mode:"🔧 Modo administrador", admin_edit:"Editar contenido", admin_logout:"Cerrar sesión",
+    panel_h:"Editar contenido del sitio", panel_save:"Guardar y publicar", panel_cancel:"Cancelar",
+    saved:"✓ Publicado — los cambios ya están en línea", save_err:"Error al guardar: "
+  },
+  en: {
+    nav_about:"About", nav_members:"Members", nav_projects:"Projects",
+    nav_pubs:"Publications", nav_join:"Collaborate",
+    hero_cta1:"Join the group", hero_cta2:"View projects",
+    about_h:"About us",
+    members_h:"Members", members_sub:"The team behind CURG.",
+    projects_h:"Projects & initiatives", projects_sub:"What we are researching and building.",
+    pubs_h:"Publications", pubs_sub:"The group's academic output.",
+    join_h:"Want to collaborate?",
+    join_sub:"CURG is open to researchers, residents, students, and collaborators interested in urology, epidemiology, public health, and artificial intelligence. Get in touch.",
+    join_cta:"Contact us",
+    hist_show:"View history ▾", hist_hide:"Hide history ▴",
+    scholar:"Group profile on Google Scholar →",
+    estados:{ "en-curso":"Ongoing", "completado":"Completed", "planeacion":"In planning", "pausado":"Paused" },
+    inicio:"Started",
+    admin_access:"Admin access",
+    login_h:"Admin access", login_pass:"Password", login_btn:"Sign in",
+    login_noconfig:"Firebase is not configured yet. Follow the steps in the guide (GUIA-CURG.md).",
+    login_bad:"Incorrect email or password.",
+    admin_mode:"🔧 Admin mode", admin_edit:"Edit content", admin_logout:"Sign out",
+    panel_h:"Edit site content", panel_save:"Save & publish", panel_cancel:"Cancel",
+    saved:"✓ Published — changes are now live", save_err:"Error saving: "
+  }
+};
+
+/* ============================ UTILIDADES ============================ */
+const t = obj => typeof obj === "string" ? obj : (obj[lang] ?? obj.es);
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const iniciales = n => n.replace(/^(Dr\.|Dra\.|MD|PhD)\s*/i,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+
+function setPath(obj, path, val){
+  const parts = path.split(".");
+  let o = obj;
+  for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]];
+  o[parts[parts.length-1]] = val;
+}
+
+/* ============================ RENDER PÚBLICO ============================ */
+function render(){
+  const u = UI[lang];
+  document.documentElement.lang = lang;
+  document.getElementById("langBtn").textContent = lang === "es" ? "EN" : "ES";
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = u[el.dataset.i18n]; });
+
+  document.getElementById("hero-title").innerHTML = esc(TEXTOS.nombre) + ' <span>(' + esc(TEXTOS.siglas) + ')</span>';
+  document.getElementById("hero-lema").textContent = t(TEXTOS.lema);
+  document.getElementById("mision-text").textContent = t(TEXTOS.mision);
+  document.getElementById("lineas").innerHTML = TEXTOS.lineas.map(l =>
+    `<div class="linea"><span class="ic">${l.icono}</span>${esc(t(l))}</div>`).join("");
+
+  document.getElementById("gridMiembros").innerHTML = DATA.miembros.map(m => {
+    const foto = m.foto
+      ? `<img class="avatar" src="${esc(m.foto)}" alt="${esc(m.nombre)}">`
+      : `<div class="avatar">${esc(iniciales(m.nombre))}</div>`;
+    const links = [];
+    if (m.orcid) links.push(`<a href="https://orcid.org/${esc(m.orcid)}" target="_blank" rel="noopener">ORCID</a>`);
+    (m.links||[]).forEach(l => links.push(`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.texto)}</a>`));
+    return `<div class="card-m">${foto}
+      <h3>${esc(m.nombre)}</h3>
+      <div class="rol">${esc(t(m.rol))}</div>
+      <div class="afi">${esc(m.afiliacion)}</div>
+      ${links.length ? `<div class="links">${links.join("")}</div>` : ""}
+    </div>`;
+  }).join("");
+
+  document.getElementById("gridProyectos").innerHTML = DATA.proyectos.map((p,i) => {
+    const hist = (p.historial||[]).map(h =>
+      `<div class="hist-item"><span class="f">${esc(h.fecha)}</span><br>${esc(t(h))}</div>`).join("");
+    return `<div class="card-p">
+      <span class="badge ${esc(p.estado)}">${u.estados[p.estado] || esc(p.estado)}</span>
+      <h3>${esc(t(p.titulo))}</h3>
+      <p>${esc(t(p.descripcion))}</p>
+      ${p.inicio ? `<p style="margin-top:10px;font-size:.8rem;color:var(--ink-faint)">${u.inicio}: ${esc(p.inicio)}</p>` : ""}
+      ${hist ? `<button class="hist-toggle" onclick="toggleHist(${i},this)">${u.hist_show}</button>
+      <div class="historial" id="hist-${i}">${hist}</div>` : ""}
+    </div>`;
+  }).join("");
+
+  document.getElementById("listaPubs").innerHTML = DATA.publicaciones.map(p => {
+    const tit = p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.titulo)}</a>` : esc(p.titulo);
+    return `<div class="pub">
+      <div class="aut">${esc(p.autores)}</div>
+      <div class="tit">${tit}</div>
+      <div class="rev">${esc(p.revista)} · ${esc(p.anio)}</div>
+    </div>`;
+  }).join("");
+  document.getElementById("scholarCta").innerHTML = DATA.scholarGrupo
+    ? `<a href="${esc(DATA.scholarGrupo)}" target="_blank" rel="noopener"><strong>${u.scholar}</strong></a>` : "";
+
+  const mail = document.getElementById("footMail");
+  mail.href = "mailto:" + DATA.contacto.email;
+  mail.textContent = DATA.contacto.email;
+  document.getElementById("joinBtn").href = "mailto:" + DATA.contacto.email;
+  document.getElementById("footRedes").innerHTML = DATA.contacto.redes.map(r =>
+    `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.nombre)}</a>`).join("");
+}
+
+window.toggleLang = function(){
+  lang = lang === "es" ? "en" : "es";
+  try { localStorage.setItem("curg-lang", lang); } catch(e){}
+  render();
+  if (document.getElementById("panelBg").classList.contains("open")) renderPanel();
+};
+
+window.toggleHist = function(i, btn){
+  const el = document.getElementById("hist-" + i);
+  el.classList.toggle("open");
+  btn.textContent = el.classList.contains("open") ? UI[lang].hist_hide : UI[lang].hist_show;
+};
+
+/* ============================ FIREBASE ============================ */
+async function initFirebase(){
+  if (!configured) return;
+  try {
+    const appMod  = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const fsMod   = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+    const authMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+    const app  = appMod.initializeApp(FIREBASE_CONFIG);
+    const db   = fsMod.getFirestore(app);
+    const auth = authMod.getAuth(app);
+    fb = { db, auth, ...fsMod, ...authMod };
+
+    // Cargar datos publicados
+    const snap = await fb.getDoc(fb.doc(db, "site", "data"));
+    if (snap.exists()) { DATA = snap.data(); render(); }
+
+    // Estado de sesión
+    fb.onAuthStateChanged(auth, user => {
+      currentUser = user;
+      document.getElementById("adminBar").classList.toggle("open", !!user);
+      if (!user) closePanel();
+    });
+  } catch(e) {
+    console.warn("Firebase no disponible; se usan datos locales.", e);
+  }
+}
+
+/* ============================ LOGIN ============================ */
+window.openLogin = function(){
+  if (currentUser) { openPanel(); return; }
+  document.getElementById("loginErr").textContent = configured && fb ? "" : UI[lang].login_noconfig;
+  document.getElementById("loginModal").classList.add("open");
+};
+window.closeLogin = function(){ document.getElementById("loginModal").classList.remove("open"); };
+
+window.doLogin = async function(){
+  const err = document.getElementById("loginErr");
+  if (!fb) { err.textContent = UI[lang].login_noconfig; return; }
+  err.textContent = "";
+  try {
+    await fb.signInWithEmailAndPassword(fb.auth,
+      document.getElementById("loginEmail").value.trim(),
+      document.getElementById("loginPass").value);
+    closeLogin();
+    document.getElementById("loginPass").value = "";
+  } catch(e) {
+    err.textContent = UI[lang].login_bad;
+  }
+};
+
+window.doLogout = function(){ if (fb) fb.signOut(fb.auth); };
+
+/* ============================ PANEL DE EDICIÓN ============================ */
+const ESTADOS = ["planeacion","en-curso","completado","pausado"];
+
+function prepDraft(){
+  draft = clonar(DATA);
+  // Campos temporales tipo texto para listas anidadas
+  draft.miembros.forEach(m => { m._links = (m.links||[]).map(l => l.texto + " | " + l.url).join("\n"); });
+  draft.proyectos.forEach(p => { p._hist = (p.historial||[]).map(h => [h.fecha, h.es, h.en].join(" | ")).join("\n"); });
+  draft._redes = (DATA.contacto.redes||[]).map(r => r.nombre + " | " + r.url).join("\n");
+}
+
+function cleanDraft(){
+  const out = clonar(draft);
+  out.miembros.forEach(m => {
+    m.links = (m._links||"").split("\n").map(s=>s.trim()).filter(Boolean).map(s => {
+      const [texto, ...rest] = s.split("|");
+      return { texto: (texto||"").trim(), url: rest.join("|").trim() };
+    }).filter(l => l.texto && l.url);
+    delete m._links;
+  });
+  out.proyectos.forEach(p => {
+    p.historial = (p._hist||"").split("\n").map(s=>s.trim()).filter(Boolean).map(s => {
+      const parts = s.split("|").map(x=>x.trim());
+      return { fecha: parts[0]||"", es: parts[1]||"", en: parts[2]||parts[1]||"" };
+    }).filter(h => h.fecha);
+    delete p._hist;
+  });
+  out.contacto.redes = (out._redes||"").split("\n").map(s=>s.trim()).filter(Boolean).map(s => {
+    const [nombre, ...rest] = s.split("|");
+    return { nombre: (nombre||"").trim(), url: rest.join("|").trim() };
+  }).filter(r => r.nombre && r.url);
+  delete out._redes;
+  return out;
+}
+
+window.openPanel = function(){
+  prepDraft();
+  activeTab = "miembros";
+  document.getElementById("panelBg").classList.add("open");
+  document.getElementById("saveMsg").textContent = "";
+  renderPanel();
+};
+window.closePanel = function(){ document.getElementById("panelBg").classList.remove("open"); draft = null; };
+
+const TABS = {
+  es: { miembros:"Miembros", proyectos:"Proyectos", publicaciones:"Publicaciones", contacto:"Contacto" },
+  en: { miembros:"Members", proyectos:"Projects", publicaciones:"Publications", contacto:"Contact" }
+};
+
+window.setTab = function(tab){ activeTab = tab; renderPanel(); };
+
+function fld(label, inputHtml, hint){
+  return `<div class="field"><label>${label}</label>${inputHtml}${hint?`<div class="hint">${hint}</div>`:""}</div>`;
+}
+function inp(path, val, ph){
+  return `<input value="${esc(val)}" placeholder="${esc(ph||"")}" oninput="updDraft('${path}', this.value)">`;
+}
+function txa(path, val, rows){
+  return `<textarea rows="${rows||3}" oninput="updDraft('${path}', this.value)">${esc(val)}</textarea>`;
+}
+
+window.updDraft = function(path, val){ setPath(draft, path, val); };
+
+window.addItem = function(tipo){
+  if (tipo === "miembro") draft.miembros.push({ nombre:"", rol:{es:"",en:""}, afiliacion:"", foto:"", orcid:"", links:[], _links:"" });
+  if (tipo === "proyecto") draft.proyectos.push({ titulo:{es:"",en:""}, descripcion:{es:"",en:""}, estado:"planeacion", inicio:"", historial:[], _hist:"" });
+  if (tipo === "pub") draft.publicaciones.push({ autores:"", titulo:"", revista:"", anio:"", link:"" });
+  renderPanel();
+};
+window.delItem = function(tipo, i){
+  const nombres = { miembro: "miembros", proyecto: "proyectos", pub: "publicaciones" };
+  draft[nombres[tipo]].splice(i, 1);
+  renderPanel();
+};
+
+function renderPanel(){
+  const L = TABS[lang];
+  document.getElementById("tabs").innerHTML = Object.keys(L).map(k =>
+    `<button class="tab ${k===activeTab?"active":""}" onclick="setTab('${k}')">${L[k]}</button>`).join("");
+
+  const es = lang === "es";
+  let html = "";
+
+  if (activeTab === "miembros") {
+    html = draft.miembros.map((m,i) => `
+      <div class="ad-item">
+        <div class="ad-item-head"><strong>${esc(m.nombre) || (es?"Nuevo miembro":"New member")}</strong>
+          <button class="ad-del" onclick="delItem('miembro',${i})">${es?"Eliminar":"Delete"}</button></div>
+        <div class="ad-grid">
+          ${fld(es?"Nombre":"Name", inp(`miembros.${i}.nombre`, m.nombre, "Dr. Juan Pérez"))}
+          ${fld(es?"Afiliación":"Affiliation", inp(`miembros.${i}.afiliacion`, m.afiliacion, es?"Hospital, ciudad":"Hospital, city"))}
+          ${fld(es?"Rol (español)":"Role (Spanish)", inp(`miembros.${i}.rol.es`, m.rol.es, "Investigador · Urólogo"))}
+          ${fld(es?"Rol (inglés)":"Role (English)", inp(`miembros.${i}.rol.en`, m.rol.en, "Investigator · Urologist"))}
+          ${fld("ORCID", inp(`miembros.${i}.orcid`, m.orcid, "0000-0002-1234-5678"), es?"Solo el número, o vacío":"Number only, or empty")}
+          ${fld(es?"Foto (URL)":"Photo (URL)", inp(`miembros.${i}.foto`, m.foto, "https://..."), es?"Vacío = avatar con iniciales":"Empty = initials avatar")}
+        </div>
+        ${fld(es?"Enlaces (uno por línea: Texto | URL)":"Links (one per line: Text | URL)", txa(`miembros.${i}._links`, m._links, 2), "Google Scholar | https://scholar.google.com/...")}
+      </div>`).join("") +
+      `<button class="ad-add" onclick="addItem('miembro')">＋ ${es?"Añadir miembro":"Add member"}</button>`;
+  }
+
+  if (activeTab === "proyectos") {
+    const estadoOpts = i => ESTADOS.map(s =>
+      `<option value="${s}" ${draft.proyectos[i].estado===s?"selected":""}>${UI[lang].estados[s]}</option>`).join("");
+    html = draft.proyectos.map((p,i) => `
+      <div class="ad-item">
+        <div class="ad-item-head"><strong>${esc(p.titulo.es) || (es?"Nuevo proyecto":"New project")}</strong>
+          <button class="ad-del" onclick="delItem('proyecto',${i})">${es?"Eliminar":"Delete"}</button></div>
+        <div class="ad-grid">
+          ${fld(es?"Título (español)":"Title (Spanish)", inp(`proyectos.${i}.titulo.es`, p.titulo.es))}
+          ${fld(es?"Título (inglés)":"Title (English)", inp(`proyectos.${i}.titulo.en`, p.titulo.en))}
+          ${fld(es?"Estado":"Status", `<select onchange="updDraft('proyectos.${i}.estado', this.value)">${estadoOpts(i)}</select>`)}
+          ${fld(es?"Fecha de inicio":"Start date", inp(`proyectos.${i}.inicio`, p.inicio, "2026-01"))}
+        </div>
+        ${fld(es?"Descripción (español)":"Description (Spanish)", txa(`proyectos.${i}.descripcion.es`, p.descripcion.es))}
+        ${fld(es?"Descripción (inglés)":"Description (English)", txa(`proyectos.${i}.descripcion.en`, p.descripcion.en))}
+        ${fld(es?"Trazabilidad (una línea por hito: Fecha | Texto ES | Texto EN)":"History (one line per milestone: Date | ES text | EN text)",
+              txa(`proyectos.${i}._hist`, p._hist, 4),
+              es?"La más reciente arriba. Ej: 2026-06 | Recolección de datos | Data collection":"Most recent first. E.g.: 2026-06 | Recolección de datos | Data collection")}
+      </div>`).join("") +
+      `<button class="ad-add" onclick="addItem('proyecto')">＋ ${es?"Añadir proyecto":"Add project"}</button>`;
+  }
+
+  if (activeTab === "publicaciones") {
+    html = draft.publicaciones.map((p,i) => `
+      <div class="ad-item">
+        <div class="ad-item-head"><strong>${esc(p.titulo) || (es?"Nueva publicación":"New publication")}</strong>
+          <button class="ad-del" onclick="delItem('pub',${i})">${es?"Eliminar":"Delete"}</button></div>
+        ${fld(es?"Autores":"Authors", inp(`publicaciones.${i}.autores`, p.autores, "Apellido A, Apellido B."))}
+        ${fld(es?"Título":"Title", inp(`publicaciones.${i}.titulo`, p.titulo))}
+        <div class="ad-grid">
+          ${fld(es?"Revista":"Journal", inp(`publicaciones.${i}.revista`, p.revista))}
+          ${fld(es?"Año":"Year", inp(`publicaciones.${i}.anio`, p.anio, "2026"))}
+        </div>
+        ${fld(es?"Enlace (DOI / PubMed)":"Link (DOI / PubMed)", inp(`publicaciones.${i}.link`, p.link, "https://doi.org/..."))}
+      </div>`).join("") +
+      `<button class="ad-add" onclick="addItem('pub')">＋ ${es?"Añadir publicación":"Add publication"}</button>` +
+      `<div style="margin-top:20px">${fld("Google Scholar " + (es?"del grupo":"group profile"), inp("scholarGrupo", draft.scholarGrupo, "https://scholar.google.com/..."), es?"Vacío para ocultar el botón":"Empty to hide the button")}</div>`;
+  }
+
+  if (activeTab === "contacto") {
+    html = `
+      ${fld(es?"Email de contacto":"Contact email", inp("contacto.email", draft.contacto.email, "contacto@curg.org"))}
+      ${fld(es?"Redes (una por línea: Nombre | URL)":"Social links (one per line: Name | URL)", txa("_redes", draft._redes, 4), "LinkedIn | https://linkedin.com/company/curg")}`;
+  }
+
+  document.getElementById("tabBody").innerHTML = html;
+}
+
+/* ============================ GUARDAR ============================ */
+window.saveAll = async function(){
+  const msg = document.getElementById("saveMsg");
+  if (!fb || !currentUser) { msg.className = "save-msg bad"; msg.textContent = UI[lang].login_noconfig; return; }
+  msg.className = "save-msg"; msg.textContent = "…";
+  try {
+    const clean = cleanDraft();
+    await fb.setDoc(fb.doc(fb.db, "site", "data"), clean);
+    DATA = clean;
+    render();
+    msg.className = "save-msg ok";
+    msg.textContent = UI[lang].saved;
+    setTimeout(closePanel, 1200);
+  } catch(e) {
+    msg.className = "save-msg bad";
+    msg.textContent = UI[lang].save_err + (e.message || e);
+  }
+};
+
+/* ============================ ARRANQUE ============================ */
+render();
+initFirebase();
+document.querySelectorAll("#navLinks a").forEach(a =>
+  a.addEventListener("click", () => document.getElementById("navLinks").classList.remove("open")));
+</script>
+</body>
+</html>
