@@ -40,11 +40,11 @@ const TEXTOS = {
     en: "CURG is a biomedical research group focused on urology, epidemiology, public health, and artificial intelligence. We seek to understand the determinants of health in the population in order to improve the quality of life of patients and physicians, raise the quality of medical care, and foster a renewed connection with empathy in clinical practice."
   },
   lineas: [
-    { icono: "🔬", es: "Urología basada en evidencia", en: "Evidence-based urology" },
-    { icono: "📊", es: "Epidemiología y determinantes de la salud", en: "Epidemiology and health determinants" },
-    { icono: "🏥", es: "Salud pública y calidad de la atención", en: "Public health and quality of care" },
-    { icono: "🤖", es: "Inteligencia artificial en medicina", en: "Artificial intelligence in medicine" },
-    { icono: "❤️", es: "Empatía y bienestar de pacientes y médicos", en: "Empathy and wellbeing of patients and physicians" }
+    { es: "Urología basada en evidencia", en: "Evidence-based urology" },
+    { es: "Epidemiología y determinantes de la salud", en: "Epidemiology and health determinants" },
+    { es: "Salud pública y calidad de la atención", en: "Public health and quality of care" },
+    { es: "Inteligencia artificial en medicina", en: "Artificial intelligence in medicine" },
+    { es: "Empatía y bienestar de pacientes y médicos", en: "Empathy and wellbeing of patients and physicians" }
   ]
 };
 
@@ -156,8 +156,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-f
 
 /* LINEAS */
 .lineas{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:36px}
-.linea{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);padding:20px;font-size:.92rem;font-weight:500}
-.linea .ic{font-size:1.5rem;display:block;margin-bottom:10px}
+.linea{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);padding:20px;font-size:.92rem;font-weight:500;display:flex;align-items:center}
 
 /* MIEMBROS */
 #miembros{background:var(--bg-soft)}
@@ -178,6 +177,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-f
 .badge.completado{background:#f0fdf4;color:var(--ok)}
 .badge.planeacion{background:#fffbeb;color:var(--warn)}
 .badge.pausado{background:#f1f5f9;color:var(--pause)}
+.card-p-img{width:100%;border-radius:10px;margin-bottom:14px;max-height:170px;object-fit:cover}
 .card-p h3{font-size:1.08rem;font-weight:700;margin-bottom:8px}
 .card-p p{color:var(--ink-soft);font-size:.92rem;flex:1}
 .hist-toggle{margin-top:16px;background:none;border:none;color:var(--accent);font-weight:600;font-size:.85rem;cursor:pointer;text-align:left;padding:0;font-family:inherit}
@@ -193,6 +193,11 @@ nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-f
 .pub .aut{color:var(--ink-soft);font-size:.87rem}
 .pub .tit{font-weight:700;margin:2px 0}
 .pub .rev{color:var(--ink-faint);font-size:.85rem;font-style:italic}
+.pub .pdf{display:inline-block;margin-top:6px;font-size:.8rem;font-weight:700;color:var(--orange)}
+.foto-row{display:flex;align-items:center;gap:12px;margin:6px 0 14px;flex-wrap:wrap}
+.foto-preview{width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid var(--line);background:var(--bg-soft)}
+.btn-upload{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.8rem;font-weight:600;color:var(--accent);cursor:pointer}
+.btn-upload:hover{border-color:var(--accent)}
 .scholar-cta{margin-top:24px}
 
 /* COLABORA */
@@ -388,6 +393,7 @@ footer{border-top:1px solid var(--line);padding:48px 0;color:var(--ink-soft);fon
 /* ============================ ESTADO ============================ */
 const clonar = obj => JSON.parse(JSON.stringify(obj));
 let DATA = clonar(DATOS_INICIALES);
+let IMGMAP = {};   // imágenes guardadas en la base de datos (id → dataURL)
 let lang = "es";
 try { lang = localStorage.getItem("curg-lang") || "es"; } catch(e){}
 
@@ -450,6 +456,8 @@ const UI = {
 
 /* ============================ UTILIDADES ============================ */
 const t = obj => typeof obj === "string" ? obj : (obj[lang] ?? obj.es);
+// Resuelve una foto: "img:xxx" (base de datos), URL externa o dataURL
+const rf = v => !v ? "" : (v.startsWith("img:") ? (IMGMAP[v.slice(4)] || "") : v);
 const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const iniciales = n => n.replace(/^(Dr\.|Dra\.|MD|PhD)\s*/i,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
 
@@ -471,11 +479,12 @@ function render(){
   document.getElementById("hero-lema").textContent = t(TEXTOS.lema);
   document.getElementById("mision-text").textContent = t(TEXTOS.mision);
   document.getElementById("lineas").innerHTML = TEXTOS.lineas.map(l =>
-    `<div class="linea"><span class="ic">${l.icono}</span>${esc(t(l))}</div>`).join("");
+    `<div class="linea">${esc(t(l))}</div>`).join("");
 
   document.getElementById("gridMiembros").innerHTML = DATA.miembros.map(m => {
-    const foto = m.foto
-      ? `<img class="avatar" src="${esc(m.foto)}" alt="${esc(m.nombre)}">`
+    const fotoSrc = rf(m.foto);
+    const foto = fotoSrc
+      ? `<img class="avatar" src="${esc(fotoSrc)}" alt="${esc(m.nombre)}">`
       : `<div class="avatar">${esc(iniciales(m.nombre))}</div>`;
     const links = [];
     if (m.orcid) links.push(`<a href="https://orcid.org/${esc(m.orcid)}" target="_blank" rel="noopener">ORCID</a>`);
@@ -491,7 +500,9 @@ function render(){
   document.getElementById("gridProyectos").innerHTML = DATA.proyectos.map((p,i) => {
     const hist = (p.historial||[]).map(h =>
       `<div class="hist-item"><span class="f">${esc(h.fecha)}</span><br>${esc(t(h))}</div>`).join("");
+    const pimg = rf(p.imagen);
     return `<div class="card-p">
+      ${pimg ? `<img class="card-p-img" src="${esc(pimg)}" alt="">` : ""}
       <span class="badge ${esc(p.estado)}">${u.estados[p.estado] || esc(p.estado)}</span>
       <h3>${esc(t(p.titulo))}</h3>
       <p>${esc(t(p.descripcion))}</p>
@@ -507,6 +518,7 @@ function render(){
       <div class="aut">${esc(p.autores)}</div>
       <div class="tit">${tit}</div>
       <div class="rev">${esc(p.revista)} · ${esc(p.anio)}</div>
+      ${p.pdf ? `<a class="pdf" href="${esc(p.pdf)}" target="_blank" rel="noopener">📄 PDF</a>` : ""}
     </div>`;
   }).join("");
   document.getElementById("scholarCta").innerHTML = DATA.scholarGrupo
@@ -545,9 +557,13 @@ async function initFirebase(){
     const auth = authMod.getAuth(app);
     fb = { db, auth, ...fsMod, ...authMod };
 
-    // Cargar datos publicados
-    const snap = await fb.getDoc(fb.doc(db, "site", "data"));
-    if (snap.exists()) { DATA = snap.data(); render(); }
+    // Cargar datos publicados e imágenes
+    const qs = await fb.getDocs(fb.collection(db, "site"));
+    qs.forEach(d => {
+      if (d.id === "data") DATA = d.data();
+      else if (d.id.startsWith("img_")) IMGMAP[d.id] = d.data().data;
+    });
+    render();
 
     // Estado de sesión
     fb.onAuthStateChanged(auth, user => {
@@ -650,10 +666,46 @@ window.updDraft = function(path, val){ setPath(draft, path, val); };
 
 window.addItem = function(tipo){
   if (tipo === "miembro") draft.miembros.push({ nombre:"", rol:{es:"",en:""}, afiliacion:"", foto:"", orcid:"", links:[], _links:"" });
-  if (tipo === "proyecto") draft.proyectos.push({ titulo:{es:"",en:""}, descripcion:{es:"",en:""}, estado:"planeacion", inicio:"", historial:[], _hist:"" });
-  if (tipo === "pub") draft.publicaciones.push({ autores:"", titulo:"", revista:"", anio:"", link:"" });
+  if (tipo === "proyecto") draft.proyectos.push({ titulo:{es:"",en:""}, descripcion:{es:"",en:""}, estado:"planeacion", inicio:"", imagen:"", historial:[], _hist:"" });
+  if (tipo === "pub") draft.publicaciones.push({ autores:"", titulo:"", revista:"", anio:"", link:"", pdf:"" });
   renderPanel();
 };
+
+// ---- Subida de imágenes: comprime en el navegador y guarda en el borrador ----
+window.subirImagen = function(input, path){
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 700;
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);   // fondo blanco (JPEG no admite transparencia)
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      let q = 0.82, data = c.toDataURL("image/jpeg", q);
+      while (data.length > 400000 && q > 0.4) { q -= 0.12; data = c.toDataURL("image/jpeg", q); }
+      setPath(draft, path, data);
+      renderPanel();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+window.quitarImagen = function(path){ setPath(draft, path, ""); renderPanel(); };
+
+// Control reutilizable de foto para el panel
+function fotoCtl(path, valor, es){
+  const src = rf(valor);
+  return `<div class="foto-row">
+    ${src ? `<img class="foto-preview" src="${esc(src)}">` : `<div class="foto-preview" style="display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--ink-faint)">${es?"Sin foto":"No photo"}</div>`}
+    <label class="btn-upload">${es?"📷 Subir foto":"📷 Upload photo"}<input type="file" accept="image/*" style="display:none" onchange="subirImagen(this,'${path}')"></label>
+    ${valor ? `<button class="ad-del" onclick="quitarImagen('${path}')">${es?"Quitar":"Remove"}</button>` : ""}
+  </div>`;
+}
 window.delItem = function(tipo, i){
   const nombres = { miembro: "miembros", proyecto: "proyectos", pub: "publicaciones" };
   draft[nombres[tipo]].splice(i, 1);
@@ -673,13 +725,13 @@ function renderPanel(){
       <div class="ad-item">
         <div class="ad-item-head"><strong>${esc(m.nombre) || (es?"Nuevo miembro":"New member")}</strong>
           <button class="ad-del" onclick="delItem('miembro',${i})">${es?"Eliminar":"Delete"}</button></div>
+        ${fotoCtl(`miembros.${i}.foto`, m.foto, es)}
         <div class="ad-grid">
           ${fld(es?"Nombre":"Name", inp(`miembros.${i}.nombre`, m.nombre, "Dr. Juan Pérez"))}
           ${fld(es?"Afiliación":"Affiliation", inp(`miembros.${i}.afiliacion`, m.afiliacion, es?"Hospital, ciudad":"Hospital, city"))}
           ${fld(es?"Rol (español)":"Role (Spanish)", inp(`miembros.${i}.rol.es`, m.rol.es, "Investigador · Urólogo"))}
           ${fld(es?"Rol (inglés)":"Role (English)", inp(`miembros.${i}.rol.en`, m.rol.en, "Investigator · Urologist"))}
           ${fld("ORCID", inp(`miembros.${i}.orcid`, m.orcid, "0000-0002-1234-5678"), es?"Solo el número, o vacío":"Number only, or empty")}
-          ${fld(es?"Foto (URL)":"Photo (URL)", inp(`miembros.${i}.foto`, m.foto, "https://..."), es?"Vacío = avatar con iniciales":"Empty = initials avatar")}
         </div>
         ${fld(es?"Enlaces (uno por línea: Texto | URL)":"Links (one per line: Text | URL)", txa(`miembros.${i}._links`, m._links, 2), "Google Scholar | https://scholar.google.com/...")}
       </div>`).join("") +
@@ -693,6 +745,7 @@ function renderPanel(){
       <div class="ad-item">
         <div class="ad-item-head"><strong>${esc(p.titulo.es) || (es?"Nuevo proyecto":"New project")}</strong>
           <button class="ad-del" onclick="delItem('proyecto',${i})">${es?"Eliminar":"Delete"}</button></div>
+        ${fotoCtl(`proyectos.${i}.imagen`, p.imagen, es)}
         <div class="ad-grid">
           ${fld(es?"Título (español)":"Title (Spanish)", inp(`proyectos.${i}.titulo.es`, p.titulo.es))}
           ${fld(es?"Título (inglés)":"Title (English)", inp(`proyectos.${i}.titulo.en`, p.titulo.en))}
@@ -719,7 +772,10 @@ function renderPanel(){
           ${fld(es?"Revista":"Journal", inp(`publicaciones.${i}.revista`, p.revista))}
           ${fld(es?"Año":"Year", inp(`publicaciones.${i}.anio`, p.anio, "2026"))}
         </div>
-        ${fld(es?"Enlace (DOI / PubMed)":"Link (DOI / PubMed)", inp(`publicaciones.${i}.link`, p.link, "https://doi.org/..."))}
+        <div class="ad-grid">
+          ${fld(es?"Enlace (DOI / PubMed)":"Link (DOI / PubMed)", inp(`publicaciones.${i}.link`, p.link, "https://doi.org/..."))}
+          ${fld(es?"PDF (enlace)":"PDF (link)", inp(`publicaciones.${i}.pdf`, p.pdf||"", "https://..."), es?"Google Drive, repositorio o preprint. Ojo: verifica los derechos de la revista antes de republicar el PDF.":"Google Drive, repository or preprint. Check the journal's rights before re-posting the PDF.")}
+        </div>
       </div>`).join("") +
       `<button class="ad-add" onclick="addItem('pub')">＋ ${es?"Añadir publicación":"Add publication"}</button>` +
       `<div style="margin-top:20px">${fld("Google Scholar " + (es?"del grupo":"group profile"), inp("scholarGrupo", draft.scholarGrupo, "https://scholar.google.com/..."), es?"Vacío para ocultar el botón":"Empty to hide the button")}</div>`;
@@ -741,7 +797,33 @@ window.saveAll = async function(){
   msg.className = "save-msg"; msg.textContent = "…";
   try {
     const clean = cleanDraft();
+
+    // 1) Extraer fotos nuevas (dataURL) a documentos propios en la base de datos
+    const subidas = [];
+    const procesa = (obj, campo) => {
+      const v = obj[campo];
+      if (v && v.startsWith("data:")) {
+        const id = "img_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        subidas.push(fb.setDoc(fb.doc(fb.db, "site", id), { data: v }));
+        IMGMAP[id] = v;
+        obj[campo] = "img:" + id;
+      }
+    };
+    clean.miembros.forEach(m => procesa(m, "foto"));
+    clean.proyectos.forEach(p => procesa(p, "imagen"));
+    await Promise.all(subidas);
+
+    // 2) Guardar el documento principal
     await fb.setDoc(fb.doc(fb.db, "site", "data"), clean);
+
+    // 3) Eliminar imágenes que ya no se usan
+    const usadas = new Set();
+    clean.miembros.forEach(m => { if ((m.foto||"").startsWith("img:")) usadas.add(m.foto.slice(4)); });
+    clean.proyectos.forEach(p => { if ((p.imagen||"").startsWith("img:")) usadas.add(p.imagen.slice(4)); });
+    Object.keys(IMGMAP).forEach(id => {
+      if (!usadas.has(id)) { fb.deleteDoc(fb.doc(fb.db, "site", id)).catch(()=>{}); delete IMGMAP[id]; }
+    });
+
     DATA = clean;
     render();
     msg.className = "save-msg ok";
