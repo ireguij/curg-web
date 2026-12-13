@@ -548,8 +548,41 @@ window.toggleHist = function(i, btn){
 };
 
 /* ============================ FIREBASE ============================ */
+/* Lectura pública por la API REST de Firestore (funciona en cualquier celular).
+   La librería completa de Firebase solo se usa para el acceso de administrador. */
+function decVal(v){
+  if (v == null) return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return v.doubleValue;
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("timestampValue" in v) return v.timestampValue;
+  if ("mapValue" in v) return decMap(v.mapValue.fields || {});
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(decVal);
+  return null;
+}
+function decMap(f){ const o = {}; for (const k in f) o[k] = decVal(f[k]); return o; }
+async function leerPublico(){
+  const base = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/site?pageSize=300&key=${FIREBASE_CONFIG.apiKey}`;
+  let token = "", docs = [];
+  do {
+    const r = await fetch(base + (token ? "&pageToken=" + encodeURIComponent(token) : ""), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json(); docs = docs.concat(j.documents || []); token = j.nextPageToken || "";
+  } while (token);
+  docs.forEach(d => {
+    const id = d.name.split("/").pop(), o = decMap(d.fields || {});
+    if (id === "data") DATA = o;
+    else if (id.startsWith("img_")) IMGMAP[id] = o.data;
+  });
+}
+
 async function initFirebase(){
   if (!configured) return;
+  let cargado = false;
+  try { await leerPublico(); cargado = true; render(); }
+  catch(e) { console.warn("Lectura REST falló; se intenta con la librería de Firebase.", e); }
   try {
     const appMod  = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
     const fsMod   = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
@@ -559,13 +592,14 @@ async function initFirebase(){
     const auth = authMod.getAuth(app);
     fb = { db, auth, ...fsMod, ...authMod };
 
-    // Cargar datos publicados e imágenes
-    const qs = await fb.getDocs(fb.collection(db, "site"));
-    qs.forEach(d => {
-      if (d.id === "data") DATA = d.data();
-      else if (d.id.startsWith("img_")) IMGMAP[d.id] = d.data().data;
-    });
-    render();
+    if (!cargado) {
+      const qs = await fb.getDocs(fb.collection(db, "site"));
+      qs.forEach(d => {
+        if (d.id === "data") DATA = d.data();
+        else if (d.id.startsWith("img_")) IMGMAP[d.id] = d.data().data;
+      });
+      render();
+    }
 
     // Estado de sesión
     fb.onAuthStateChanged(auth, user => {
